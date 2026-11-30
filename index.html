@@ -176,6 +176,42 @@ h2{font-size:19px;letter-spacing:-.01em;margin:0;font-weight:700}
 .drop{border:2px dashed #3a4254;border-radius:18px;padding:50px 30px;text-align:center;transition:all .2s}
 .drop.over{border-color:var(--acc);background:#7c8cff10}
 .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:20px;text-align:left}
+/* notes + mind maps */
+.ws-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.ws-save{display:inline-flex;align-items:center;gap:7px;color:var(--good);font-size:12px;font-weight:600;padding-top:9px}
+.ws-save::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.ws-tabs{display:flex;gap:7px;margin:0 0 14px}
+.ws-tabs .btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.ws-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px;align-items:start}
+.ws-list{padding:10px;max-height:690px;overflow:auto}
+.ws-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 10px}
+.ws-list-head b{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.ws-item{display:block;width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:11px;padding:10px;color:var(--ink);margin-bottom:4px}
+.ws-item:hover{background:var(--card2)}.ws-item.on{background:#7c8cff16;border-color:#7c8cff55}
+.ws-item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ws-item small{display:block;color:var(--muted);margin-top:3px}
+.ws-empty{color:var(--muted);padding:22px 10px;text-align:center;font-size:13px}
+.ws-editor{min-height:530px}.ws-fields{display:grid;grid-template-columns:minmax(0,1fr) 180px auto;gap:9px;margin-bottom:12px;align-items:center}
+.ws-input,.ws-textarea{width:100%;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;outline:none;transition:border-color .2s}
+.ws-input:focus,.ws-textarea:focus{border-color:var(--acc)}
+.ws-textarea{min-height:450px;resize:vertical;line-height:1.65}
+.mm-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 12px}.mm-tools .spacer{flex:1}
+.mm-tools .btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.mm-colour{width:38px;height:34px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--card2)}
+.mm-size{width:92px;accent-color:var(--acc)}
+.mm-page-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#0f1219;padding:16px;overscroll-behavior:contain}
+.mm-page{display:block;width:min(100%,980px);height:auto;aspect-ratio:11/7;margin:auto;background:#fff;box-shadow:0 18px 45px #0008;touch-action:none;cursor:crosshair}
+.mm-page path{fill:none;stroke-linecap:round;stroke-linejoin:round}.mm-page text{font-family:Inter,system-ui,sans-serif;user-select:none}
+.mm-page [data-selected=true]{filter:drop-shadow(0 0 4px #7c8cff)}
+.mm-pager{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:12px}.mm-pager span{font:600 12px "JetBrains Mono";color:var(--muted);min-width:82px;text-align:center}
+.mm-text-edit{display:flex;gap:8px;align-items:center;margin-top:12px}.mm-text-edit .ws-input{flex:1}
+.mm-hint{font-size:12px;color:var(--muted);margin:9px 0 0}
+body.mm-full{overflow:hidden}
+body.mm-full .ws-editor{position:fixed;inset:0;z-index:250;border:0;border-radius:0;padding:14px 18px;background:var(--bg2);overflow:auto}
+body.mm-full .ws-fields{margin-bottom:8px}
+body.mm-full .mm-tools{margin-bottom:8px}
+body.mm-full .mm-page-wrap{height:calc(100dvh - 178px);padding:8px;display:grid;place-items:center}
+body.mm-full .mm-page{width:auto;height:100%;max-width:100%;max-height:100%}
+body.mm-full .mm-pager{margin-top:8px}
 @media (max-width:900px){
   .shell{display:block;min-width:0}
   aside{position:sticky;top:0;z-index:50;height:auto;max-width:100vw;flex-direction:row;align-items:center;overflow-x:auto;overflow-y:hidden;padding:8px 10px;gap:4px;border-right:0;border-bottom:1px solid var(--line);box-shadow:0 8px 28px #0008;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
@@ -191,6 +227,7 @@ h2{font-size:19px;letter-spacing:-.01em;margin:0;font-weight:700}
   .rail{flex-direction:row;align-self:stretch;overflow-x:auto;flex:0 0 auto}
   .etop{padding:8px;gap:7px}
   .eprops{padding:8px 10px}
+  .ws-layout{grid-template-columns:210px minmax(0,1fr)}
 }
 @media (max-width:600px){
   html,body{font-size:14px;overflow-x:hidden}
@@ -244,6 +281,9 @@ h2{font-size:19px;letter-spacing:-.01em;margin:0;font-weight:700}
   .mbox{padding:18px;border-radius:16px;max-height:calc(100dvh - 20px);overflow:auto}
   .flash{min-height:150px;padding:15px;font-size:18px}
   .drop{padding:34px 18px}
+  .ws-head{margin-bottom:14px}.ws-save{padding-top:0}.ws-layout{grid-template-columns:1fr}.ws-list{max-height:180px}.ws-editor{min-height:0}
+  .ws-fields{grid-template-columns:1fr}.ws-textarea{min-height:360px}.mm-tools .spacer{display:none}.mm-page-wrap{padding:8px}.mm-size{width:75px}
+  body.mm-full .ws-fields{grid-template-columns:minmax(0,1fr) 140px auto}body.mm-full .mm-page-wrap{height:calc(100dvh - 210px)}body.mm-full .ws-editor{padding:10px}
   .etop .fname{order:-1;flex-basis:calc(100% - 75px)}
   .etop #eBack{order:-2}
   .etop #clearBtn,.etop #saveBtn{flex:1;justify-content:center}
@@ -268,6 +308,7 @@ h2{font-size:19px;letter-spacing:-.01em;margin:0;font-weight:700}
   <section class="view" id="v-plan"></section>
   <section class="view" id="v-exams"></section>
   <section class="view" id="v-library"></section>
+  <section class="view" id="v-workspace"></section>
 </main>
 </div>
 
@@ -1469,10 +1510,8 @@ const WEEKS=weekStarts().map(d=>{const k=localDateKey(d);
   else if(k==='2027-05-03'||k==='2027-05-10'){kind='papers';label='Final countdown: papers + quotes'}
   return {d,k,kind,label,tasks:[]}});
 function roundRobin(queues){const out=[];while(queues.some(q=>q.length))queues.forEach(q=>{if(q.length)out.push(q.shift())});return out}
-function assignEnglish(learn){const c=COURSES.find(c=>c.id==='english'),textUnits=['Romeo & Juliet','Journey\'s End','Frankenstein'].map(label=>c.units.find(u=>u.name.includes(label))),textQueues=textUnits.map(u=>T.filter(t=>t.u===u));
- const weeks=learn.map(()=>[]);weeks.forEach(a=>textQueues.forEach(q=>{if(q.length)a.push(q.shift())}));
- const otherQueues=c.units.filter(u=>!textUnits.includes(u)).map(u=>T.filter(t=>t.u===u)),extras=roundRobin([...otherQueues,...textQueues]),total=byC('english').length,base=Math.floor(total/learn.length),more=total%learn.length;
- weeks.forEach((a,i)=>{const target=base+(i<more?1:0);while(a.length<target&&extras.length)a.push(extras.shift());a.forEach(t=>learn[i].tasks.push(t))})}
+function assignOrdered(courseId,learn){const ts=byC(courseId);ts.forEach((t,i)=>{const w=learn[Math.min(learn.length-1,Math.floor(i*learn.length/ts.length))];w.tasks.push(t)})}
+function assignEnglish(learn){assignOrdered('english',learn)}
 function scienceLevel(t){return /core practical|practical|experiment|variables|method|investigat/i.test(t.title)?'practical':/higher|calculation|equation|gradient|graph|evaluate|six-mark|6-mark/i.test(t.title)?'stretch':'core'}
 function assignScience(learn){
  const c=COURSES.find(c=>c.id==='science'),domains=['biology','chemistry','physics'],queues={};
@@ -1481,9 +1520,10 @@ function assignScience(learn){
  const take=(domain,level)=>queues[domain][level].shift()||queues[domain].core.shift()||queues[domain].practical.shift()||queues[domain].stretch.shift();
  learn.forEach((w,i)=>domainPatterns[i%domainPatterns.length].forEach((domain,j)=>{const topic=take(domain,levels[j]);if(topic)w.tasks.push(topic)}))}
 (function assign(){const learn=WEEKS.filter(w=>w.kind==='learn');assignEnglish(learn);assignScience(learn);
-  COURSES.filter(c=>!['english','science'].includes(c.id)).forEach(c=>{const ts=byC(c.id);ts.forEach((t,i)=>{const w=learn[Math.min(learn.length-1,Math.floor(i*learn.length/ts.length))];w.tasks.push(t)})})})();
+  ['geography','cs','business'].forEach(id=>assignOrdered(id,learn));
+  COURSES.filter(c=>!['english','science','geography','cs','business'].includes(c.id)).forEach(c=>assignOrdered(c.id,learn))})();
 const firstWeek=WEEKS.find(w=>w.k==='2026-11-23'),nextEnglishWeek=WEEKS.find(w=>w.k==='2026-11-30');
-if(firstWeek&&nextEnglishWeek){const carried=firstWeek.tasks.filter(t=>t.c.id==='english');firstWeek.tasks=firstWeek.tasks.filter(t=>t.c.id!=='english');nextEnglishWeek.tasks.push(...carried)}
+if(firstWeek&&nextEnglishWeek){const carried=firstWeek.tasks.filter(t=>t.c.id==='english');firstWeek.tasks=firstWeek.tasks.filter(t=>t.c.id!=='english');nextEnglishWeek.tasks.unshift(...carried)}
 WEEKS.forEach((w,i)=>{w.days=buildWeekDays(w,i);w.practice=w.days.filter(d=>!d.skip).map(d=>d.practice)});
 const curWeek=()=>{const now=new Date();let i=WEEKS.findIndex((w,j)=>now<(WEEKS[j+1]?.d||new Date('2027-05-17')));return Math.max(0,i)};
 const fmt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
@@ -1495,6 +1535,7 @@ function side(){const h=location.hash.slice(1)||'home';
   <a class="nav ${h==='plan'?'on':''}" href="#plan">🗓&nbsp; My plan</a>
   <a class="nav ${h==='exams'?'on':''}" href="#exams">📝&nbsp; Exams & papers</a>
   <a class="nav ${h==='library'?'on':''}" href="#library">✏️&nbsp; PDF editor</a>
+  <a class="nav ${h==='workspace'?'on':''}" href="#workspace">🧠&nbsp; Notes & mind maps</a>
   <a class="nav" href="#" id="syncBtn">☁️&nbsp; Sync <span class="pc" id="syncSt">${window.SYNC?SYNC.badge():''}</span></a>
   <div class="navh">Courses</div>
   ${COURSES.map(c=>`<a class="nav ${h===c.id?'on':''}" style="--c:${c.color}" href="#${c.id}"><span class="dot"></span>${esc(c.name)}<span class="pc">${pct(byC(c.id))}%</span></a>`).join('')}`}
@@ -1591,12 +1632,75 @@ function library(){const files=[];COURSES.forEach(c=>{c.resources.forEach(r=>r.f
  const d=$('#libdrop');['dragover','dragenter'].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.add('over')}));['dragleave','drop'].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.remove('over')}));
  d.addEventListener('drop',ev=>{const f=ev.dataTransfer.files[0];if(f)openLocal(f)});$('#libPick').onclick=e=>{e.preventDefault();$('#pdfIn').click()}}
 
+// ---------- notes + mind maps ----------
+const WS_COLORS=['#7c8cff','#3ddc97','#22c4ee','#f5b942','#ff7a59','#c58cff'];
+const wsId=p=>p+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+function cleanMapElement(e){if(!e||!['pen','highlighter','text'].includes(e.type))return null;const out={id:String(e.id||wsId('mark')),type:e.type,color:/^#[0-9a-f]{6}$/i.test(e.color||'')?e.color:'#7c8cff'};
+ if(e.type==='text')return {...out,x:Math.max(0,Math.min(1100,Number(e.x)||100)),y:Math.max(0,Math.min(700,Number(e.y)||100)),text:String(e.text||'Text'),size:Math.max(12,Math.min(72,Number(e.size)||26))};
+ const pts=Array.isArray(e.points)?e.points.filter(p=>Array.isArray(p)&&p.length>1).map(p=>[Math.max(0,Math.min(1100,Number(p[0])||0)),Math.max(0,Math.min(700,Number(p[1])||0))]):[];return pts.length?{...out,points:pts,width:Math.max(1,Math.min(40,Number(e.width)||4))}:null}
+function cleanMap(x){let pages=Array.isArray(x.pages)?x.pages.filter(p=>p&&p.id).map(p=>({id:String(p.id),elements:(Array.isArray(p.elements)?p.elements:[]).map(cleanMapElement).filter(Boolean)})):[];
+ if(!pages.length){const migrated=(Array.isArray(x.nodes)?x.nodes:[]).map(n=>({id:wsId('text'),type:'text',x:Math.max(50,Math.min(1050,(Number(n.x)||400)*1.25)),y:Math.max(50,Math.min(650,(Number(n.y)||250)*1.15)),text:String(n.text||'Idea'),color:/^#[0-9a-f]{6}$/i.test(n.color||'')?n.color:'#7c8cff',size:28}));pages=[{id:wsId('page'),elements:migrated}]}
+ return{id:String(x.id),title:String(x.title||'Untitled mind map'),subject:String(x.subject||'general'),updated:Number(x.updated)||Date.now(),pages,activePage:pages.some(p=>p.id===x.activePage)?String(x.activePage):pages[0].id}}
+function cleanWorkspace(v){v=v&&typeof v==='object'?v:{};return{
+ notes:Array.isArray(v.notes)?v.notes.filter(x=>x&&x.id).map(x=>({id:String(x.id),title:String(x.title||'Untitled note'),subject:String(x.subject||'general'),body:String(x.body||''),updated:Number(x.updated)||Date.now()})):[],
+ maps:Array.isArray(v.maps)?v.maps.filter(x=>x&&x.id).map(cleanMap):[],
+ activeNote:String(v.activeNote||''),activeMap:String(v.activeMap||''),tab:v.tab==='maps'?'maps':'notes'} }
+let WORKSPACE=cleanWorkspace(store.get('kz_workspace',{})),WS_SAVE_TIMER=null,WS_SELECTED='',WS_TOOL='pen',WS_COLOR='#7c8cff',WS_SIZE=4;
+function wsSave(now=false){const s=$('#wsSave');if(s)s.textContent='Saving…';clearTimeout(WS_SAVE_TIMER);const go=()=>{store.set('kz_workspace',WORKSPACE);const el=$('#wsSave');if(el)el.textContent='Saved · included in cloud sync'};now?go():WS_SAVE_TIMER=setTimeout(go,350)}
+const wsSubjectOptions=v=>`<option value="general"${v==='general'?' selected':''}>General</option>`+COURSES.map(c=>`<option value="${c.id}"${v===c.id?' selected':''}>${esc(c.name)}</option>`).join('');
+const wsSubjectName=id=>COURSES.find(c=>c.id===id)?.name||'General';
+const wsDate=n=>new Date(n).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+function studyWorkspace(){WORKSPACE=cleanWorkspace(store.get('kz_workspace',WORKSPACE));renderWorkspace()}
+function renderWorkspace(){const v=$('#v-workspace'),maps=WORKSPACE.tab==='maps',items=maps?WORKSPACE.maps:WORKSPACE.notes,activeId=maps?WORKSPACE.activeMap:WORKSPACE.activeNote;
+ const active=items.find(x=>x.id===activeId)||items[0]||null;if(active){if(maps)WORKSPACE.activeMap=active.id;else WORKSPACE.activeNote=active.id}
+ v.innerHTML=`<div class="ws-head"><div><h1>Notes & mind maps</h1><p class="sub">Build your revision ideas here. Everything autosaves on this device and uses your existing sync.</p></div><span class="ws-save" id="wsSave">Saved · included in cloud sync</span></div>
+ <div class="ws-tabs"><button class="btn" id="wsNotes" aria-pressed="${!maps}">📝 Notes</button><button class="btn" id="wsMaps" aria-pressed="${maps}">🧠 Mind maps</button></div>
+ <div class="ws-layout"><div class="card ws-list"><div class="ws-list-head"><b>${maps?'Mind maps':'Notes'}</b><button class="btn sm pri" id="wsNew">＋ New</button></div>
+ ${items.length?items.slice().sort((a,b)=>b.updated-a.updated).map(x=>`<button class="ws-item${active&&x.id===active.id?' on':''}" data-ws-item="${esc(x.id)}"><b>${esc(x.title)}</b><small>${esc(wsSubjectName(x.subject))} · ${wsDate(x.updated)}</small></button>`).join(''):`<div class="ws-empty">No ${maps?'mind maps':'notes'} yet.<br>Press <b>New</b> to start.</div>`}</div>
+ <section class="card ws-editor" id="wsEditor">${active?(maps?mapEditor(active):noteEditor(active)):`<div class="ws-empty" style="padding-top:170px">Create your first ${maps?'mind map':'note'} to get started.</div>`}</section></div>`;
+ $('#wsNotes').onclick=()=>{WORKSPACE.tab='notes';WS_SELECTED='';wsSave();renderWorkspace()};
+ $('#wsMaps').onclick=()=>{WORKSPACE.tab='maps';WS_SELECTED='';wsSave();renderWorkspace()};
+ $('#wsNew').onclick=()=>maps?newMap():newNote();
+ $$('[data-ws-item]').forEach(b=>b.onclick=()=>{if(maps)WORKSPACE.activeMap=b.dataset.wsItem;else WORKSPACE.activeNote=b.dataset.wsItem;WS_SELECTED='';renderWorkspace()});
+ if(active)maps?wireMap(active):wireNote(active)}
+function noteEditor(n){return `<div class="ws-fields"><input class="ws-input" id="wsTitle" aria-label="Note title" value="${esc(n.title)}" placeholder="Note title"><select class="ws-input" id="wsSubject" aria-label="Subject">${wsSubjectOptions(n.subject)}</select><button class="btn sm" id="wsDelete">Delete</button></div><textarea class="ws-textarea" id="wsBody" aria-label="Note content" placeholder="Write your revision notes here…">${esc(n.body)}</textarea>`}
+function wireNote(n){const title=$('#wsTitle'),body=$('#wsBody'),subject=$('#wsSubject');
+ const changed=()=>{n.updated=Date.now();wsSave()};title.oninput=()=>{n.title=title.value||'Untitled note';changed();const b=$(`[data-ws-item="${n.id}"] b`);if(b)b.textContent=n.title};body.oninput=()=>{n.body=body.value;changed()};subject.onchange=()=>{n.subject=subject.value;changed()};
+ $('#wsDelete').onclick=()=>{if(!confirm(`Delete “${n.title}”?`))return;WORKSPACE.notes=WORKSPACE.notes.filter(x=>x.id!==n.id);WORKSPACE.activeNote=WORKSPACE.notes[0]?.id||'';wsSave(true);renderWorkspace()}}
+function newNote(){const n={id:wsId('note'),title:'Untitled note',subject:'general',body:'',updated:Date.now()};WORKSPACE.notes.push(n);WORKSPACE.activeNote=n.id;wsSave(true);renderWorkspace();setTimeout(()=>{$('#wsTitle')?.select()},0)}
+const activeMapPage=m=>m.pages.find(p=>p.id===m.activePage)||m.pages[0];
+const mapPath=pts=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+function mapMarks(p){return p.elements.map(e=>e.type==='text'?`<text data-el="${esc(e.id)}" data-selected="${e.id===WS_SELECTED}" x="${e.x}" y="${e.y}" fill="${e.color}" font-size="${e.size}" font-weight="600">${esc(e.text)}</text>`:`<path data-el="${esc(e.id)}" d="${mapPath(e.points)}" stroke="${e.color}" stroke-width="${e.type==='highlighter'?e.width*3:e.width}" opacity="${e.type==='highlighter'?'.32':'1'}"/>`).join('')}
+function mapEditor(m){const p=activeMapPage(m),pi=m.pages.indexOf(p),selected=p.elements.find(e=>e.id===WS_SELECTED&&e.type==='text');return `<div class="ws-fields"><input class="ws-input" id="wsTitle" aria-label="Mind map title" value="${esc(m.title)}" placeholder="Mind map title"><select class="ws-input" id="wsSubject" aria-label="Subject">${wsSubjectOptions(m.subject)}</select><button class="btn sm" id="wsDelete">Delete map</button></div>
+ <div class="mm-tools"><button class="btn sm" id="mmPen" aria-pressed="${WS_TOOL==='pen'}">✏️ Pen</button><button class="btn sm" id="mmHighlighter" aria-pressed="${WS_TOOL==='highlighter'}">🖍 Highlighter</button><button class="btn sm" id="mmText" aria-pressed="${WS_TOOL==='text'}">T Text</button><button class="btn sm" id="mmEraser" aria-pressed="${WS_TOOL==='eraser'}">⌫ Eraser</button><input class="mm-colour" id="mmColour" type="color" value="${WS_COLOR}" aria-label="Ink colour"><input class="mm-size" id="mmSize" type="range" min="1" max="12" value="${WS_SIZE}" aria-label="Pen size"><button class="btn sm" id="mmUndo">↶ Undo</button><span class="spacer"></span><button class="btn sm" id="mmFullscreen">${document.body.classList.contains('mm-full')?'⤓ Exit full screen':'⛶ Full screen'}</button><button class="btn sm pri" id="mmAddPage">＋ Page</button></div>
+ <div class="mm-page-wrap"><svg class="mm-page" id="mmPage" viewBox="0 0 1100 700" aria-label="Editable mind map page">${mapMarks(p)}</svg></div>
+ <div class="mm-pager"><button class="btn sm" id="mmPrev"${pi===0?' disabled':''}>Previous</button><span>Page ${pi+1} / ${m.pages.length}</span><button class="btn sm" id="mmNext"${pi===m.pages.length-1?' disabled':''}>Next</button><button class="btn sm" id="mmDeletePage"${m.pages.length===1?' disabled':''}>Delete page</button></div>
+ ${WS_TOOL==='text'?`<div class="mm-text-edit"><input class="ws-input" id="mmTextValue" value="${esc(selected?.text||'Main topic')}" aria-label="Text to place"><button class="btn sm" id="mmDeleteText"${selected?'':' disabled'}>Delete text</button></div><p class="mm-hint">Type your label, then tap anywhere on the page to place it. Tap existing text to edit it.</p>`:`<p class="mm-hint">Draw directly on the page. Pen, highlighter, text and eraser marks autosave when you finish each action.</p>`}`}
+function wireMap(m){const p=activeMapPage(m),title=$('#wsTitle'),subject=$('#wsSubject'),svg=$('#mmPage');title.oninput=()=>{m.title=title.value||'Untitled mind map';m.updated=Date.now();wsSave();const b=$(`[data-ws-item="${m.id}"] b`);if(b)b.textContent=m.title};subject.onchange=()=>{m.subject=subject.value;m.updated=Date.now();wsSave()};
+ $('#wsDelete').onclick=()=>{if(!confirm(`Delete “${m.title}”?`))return;WORKSPACE.maps=WORKSPACE.maps.filter(x=>x.id!==m.id);WORKSPACE.activeMap=WORKSPACE.maps[0]?.id||'';WS_SELECTED='';wsSave(true);renderWorkspace()};
+ const tool=(id,t)=>{$(id).onclick=()=>{WS_TOOL=t;WS_SELECTED='';renderWorkspace()}};tool('#mmPen','pen');tool('#mmHighlighter','highlighter');tool('#mmText','text');tool('#mmEraser','eraser');
+ $('#mmColour').oninput=e=>{WS_COLOR=e.target.value;const selected=p.elements.find(x=>x.id===WS_SELECTED);if(selected){selected.color=WS_COLOR;m.updated=Date.now();wsSave();renderWorkspace()}};$('#mmSize').oninput=e=>{WS_SIZE=Number(e.target.value)};
+ $('#mmUndo').onclick=()=>{if(!p.elements.length)return;p.elements.pop();WS_SELECTED='';m.updated=Date.now();wsSave(true);renderWorkspace()};
+ $('#mmFullscreen').onclick=()=>{document.body.classList.toggle('mm-full');renderWorkspace()};
+ $('#mmAddPage').onclick=()=>{const np={id:wsId('page'),elements:[]};m.pages.push(np);m.activePage=np.id;WS_SELECTED='';m.updated=Date.now();wsSave(true);renderWorkspace()};
+ const pi=m.pages.indexOf(p);$('#mmPrev').onclick=()=>{m.activePage=m.pages[pi-1].id;WS_SELECTED='';renderWorkspace()};$('#mmNext').onclick=()=>{m.activePage=m.pages[pi+1].id;WS_SELECTED='';renderWorkspace()};
+ $('#mmDeletePage').onclick=()=>{if(m.pages.length===1||!confirm(`Delete page ${pi+1}?`))return;m.pages.splice(pi,1);m.activePage=m.pages[Math.max(0,pi-1)].id;WS_SELECTED='';m.updated=Date.now();wsSave(true);renderWorkspace()};
+ const textInput=$('#mmTextValue'),selected=p.elements.find(x=>x.id===WS_SELECTED&&x.type==='text');if(textInput&&selected)textInput.oninput=e=>{selected.text=e.target.value||'Text';m.updated=Date.now();wsSave();const el=$(`[data-el="${selected.id}"]`);if(el)el.textContent=selected.text};const delText=$('#mmDeleteText');if(delText)delText.onclick=()=>{p.elements=p.elements.filter(x=>x.id!==WS_SELECTED);WS_SELECTED='';m.updated=Date.now();wsSave(true);renderWorkspace()};
+ let drawing=null;const point=e=>{const r=svg.getBoundingClientRect();return[Math.max(0,Math.min(1100,(e.clientX-r.left)*1100/r.width)),Math.max(0,Math.min(700,(e.clientY-r.top)*700/r.height))]};
+ svg.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();const hit=e.target.closest('[data-el]');if(WS_TOOL==='eraser'){if(!hit)return;p.elements=p.elements.filter(x=>x.id!==hit.dataset.el);m.updated=Date.now();wsSave(true);renderWorkspace();return}
+  if(WS_TOOL==='text'){if(hit){const found=p.elements.find(x=>x.id===hit.dataset.el&&x.type==='text');if(found){WS_SELECTED=found.id;WS_COLOR=found.color;renderWorkspace()}return}const q=point(e),text=(textInput?.value||'Text').trim()||'Text',el={id:wsId('text'),type:'text',x:q[0],y:q[1],text,color:WS_COLOR,size:Math.max(16,18+WS_SIZE*2)};p.elements.push(el);WS_SELECTED=el.id;m.updated=Date.now();wsSave(true);renderWorkspace();return}
+  const q=point(e),el={id:wsId('mark'),type:WS_TOOL,color:WS_COLOR,width:WS_SIZE,points:[q]};p.elements.push(el);const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.dataset.el=el.id;path.setAttribute('stroke',el.color);path.setAttribute('stroke-width',WS_TOOL==='highlighter'?WS_SIZE*3:WS_SIZE);path.setAttribute('opacity',WS_TOOL==='highlighter'?'.32':'1');path.setAttribute('d',mapPath(el.points));svg.appendChild(path);drawing={el,path};svg.setPointerCapture(e.pointerId)};
+ svg.onpointermove=e=>{if(!drawing)return;drawing.el.points.push(point(e));drawing.path.setAttribute('d',mapPath(drawing.el.points))};const finish=e=>{if(!drawing)return;if(drawing.el.points.length===1)drawing.el.points.push([drawing.el.points[0][0]+.1,drawing.el.points[0][1]+.1]);m.updated=Date.now();wsSave(true);drawing=null;try{svg.releasePointerCapture(e.pointerId)}catch(x){}};svg.onpointerup=finish;svg.onpointercancel=finish}
+function newMap(){const page={id:wsId('page'),elements:[]},m={id:wsId('map'),title:'Untitled mind map',subject:'general',updated:Date.now(),pages:[page],activePage:page.id};WORKSPACE.maps.push(m);WORKSPACE.activeMap=m.id;WS_SELECTED='';WS_TOOL='pen';wsSave(true);renderWorkspace();setTimeout(()=>$('#wsTitle')?.select(),0)}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('mm-full')){document.body.classList.remove('mm-full');renderWorkspace()}});
+
 // ---------- routing ----------
 let lastView='home';
 function route(){const h=location.hash.slice(1)||'home';if($('#v-editor').classList.contains('on'))$('#eBack').click();side();
+  if(h!=='workspace')document.body.classList.remove('mm-full');
   $$('main .view').forEach(v=>v.classList.remove('on'));
   if(COURSES.some(c=>c.id===h)){course(h);$('#v-course').classList.add('on')}
-  else if(['plan','exams','library'].includes(h)){({plan,exams,library})[h]();$('#v-'+h).classList.add('on')}
+  else if(['plan','exams','library','workspace'].includes(h)){({plan,exams,library,workspace:studyWorkspace})[h]();$('#v-'+h).classList.add('on')}
   else{home();$('#v-home').classList.add('on')}
   lastView=h;window.scrollTo({top:0})}
 addEventListener('hashchange',route);
@@ -1651,7 +1755,7 @@ function quiz(id){const Q=QUIZZES[id];let order=Q.items.map((_,i)=>i).sort(()=>M
 
 // ---------- cross-device sync ----------
 // Claude copy: per-person rows in the artifact's private db. Hosted copy (e.g. GitHub Pages): a private GitHub Gist.
-window.SYNC=(()=>{const KEYS=['kz_done','kz_open','kz_pp','kz_pps','kz_qs','kz_exc','kz_marked','kz_plumi_done'];
+window.SYNC=(()=>{const KEYS=['kz_done','kz_open','kz_pp','kz_pps','kz_qs','kz_exc','kz_marked','kz_plumi_done','kz_workspace'];
  const TS=()=>{try{return JSON.parse(localStorage.getItem('kz_ts')||'{}')}catch(e){return{}}};const setTS=o=>{try{localStorage.setItem('kz_ts',JSON.stringify(o))}catch(e){}};
  const raw=k=>localStorage.getItem(k);
  let mode=null,state='off',last=0,timer=null,db=null,uid=null,applying=false,lastError='',hooks=false;
@@ -1697,7 +1801,7 @@ window.SYNC=(()=>{const KEYS=['kz_done','kz_open','kz_pp','kz_pps','kz_qs','kz_e
  function panel(){const m=modal(`<div class="mbox qbox"><h2>☁️ Sync across devices</h2>
   ${mode==='db'?`<p class="sub" style="margin:8px 0">You're using the Claude copy, so your progress syncs automatically to your Claude account on every device. ${last?'Last synced '+new Date(last).toLocaleTimeString()+'.':''}</p>`:
   mode==='gist'?`<p class="sub" style="margin:8px 0">Syncing through a private GitHub Gist. ${last?'Last synced '+new Date(last).toLocaleTimeString()+'.':''} ${state==='err'?`<b style="color:#ff7a59">Sync failed: ${esc(lastError||'check the token')}.</b>`:''}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="sNow">Sync now</button><button class="btn" id="sOff">Disconnect this device</button></div>`:
-  `<p class="sub" style="margin:8px 0 14px">Your ticks, quiz scores, paper scores, plan and PDF annotations will sync between every device you connect. Data is stored in a <b>private GitHub Gist</b> on your account.</p>
+  `<p class="sub" style="margin:8px 0 14px">Your ticks, quiz scores, paper scores, plan, notes, mind maps and PDF annotations will sync between every device you connect. Data is stored in a <b>private GitHub Gist</b> on your account.</p>
    <ol style="line-height:1.7;margin:0 0 14px 18px;padding:0"><li><a href="https://github.com/settings/tokens/new?scopes=gist&description=kenz-revision%20sync" target="_blank" rel="noopener" style="color:var(--acc)">Create a GitHub token</a> with only the <b>gist</b> box ticked (set expiry to after your exams).</li><li>Paste it below. Do the same on each device (phone, laptop) with the same token.</li></ol>
    <input id="sTok" placeholder="ghp_… or github_pat_…" style="width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px 12px;font:inherit"><div style="margin-top:12px"><button class="btn pri" id="sGo">Connect</button></div>`}
   <p class="note" style="margin-top:14px">Imported past papers aren't synced (they're big) — import the papers folder on each device; your annotations on them do sync.</p></div>`);
