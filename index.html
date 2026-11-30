@@ -200,19 +200,23 @@ h2{font-size:19px;letter-spacing:-.01em;margin:0;font-weight:700}
 .mm-colour{width:38px;height:34px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--card2)}
 .mm-size{width:92px;accent-color:var(--acc)}
 .mm-page-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#0f1219;padding:16px;overscroll-behavior:contain}
-.mm-page{display:block;width:min(100%,980px);height:auto;aspect-ratio:11/7;margin:auto;background:#fff;box-shadow:0 18px 45px #0008;touch-action:none;cursor:none}
+.mm-page{display:block;width:min(100%,1200px);height:auto;aspect-ratio:11/7;margin:auto;background:#fff;box-shadow:0 18px 45px #0008;touch-action:none;cursor:none}
 .mm-page path{fill:none;stroke-linecap:round;stroke-linejoin:round}.mm-page text{font-family:Inter,system-ui,sans-serif;user-select:none}
 .mm-page [data-selected=true]{filter:drop-shadow(0 0 4px #7c8cff)}
 .mm-pager{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:12px}.mm-pager span{font:600 12px "JetBrains Mono";color:var(--muted);min-width:82px;text-align:center}
 .mm-text-edit{display:flex;gap:8px;align-items:center;margin-top:12px}.mm-text-edit .ws-input{flex:1}
 .mm-hint{font-size:12px;color:var(--muted);margin:9px 0 0}
-body.mm-full{overflow:hidden}
-body.mm-full .ws-editor{position:fixed;inset:0;z-index:250;border:0;border-radius:0;padding:14px 18px;background:var(--bg2);overflow:auto}
-body.mm-full .ws-fields{margin-bottom:8px}
-body.mm-full .mm-tools{margin-bottom:8px}
-body.mm-full .mm-page-wrap{height:calc(100dvh - 178px);padding:8px;display:grid;place-items:center}
-body.mm-full .mm-page{width:auto;height:100%;max-width:100%;max-height:100%}
-body.mm-full .mm-pager{margin-top:8px}
+body.workspace-on main{max-width:1600px;width:100%}.ws-layout.maps-layout{grid-template-columns:210px minmax(0,1fr)}
+body.mm-full{overflow:hidden;background:#080a0f}
+body.mm-full .ws-editor{position:fixed;inset:0;z-index:250;border:0;border-radius:0;padding:0;background:#080a0f;overflow:hidden}
+body.mm-full .mm-page-wrap{position:absolute;inset:0;height:100dvh;padding:0;border:0;border-radius:0;display:grid;place-items:center;background:#080a0f}
+body.mm-full .mm-page{width:min(100vw,157.143vh);height:auto;max-width:100vw;max-height:100dvh;box-shadow:none}
+body.mm-full .ws-fields,body.mm-full .mm-tools,body.mm-full .mm-text-edit{position:fixed;left:14px;right:14px;z-index:270;background:#11141bee;border:1px solid #343b4b;padding:9px;border-radius:13px;box-shadow:0 12px 36px #000b;opacity:0;transform:translateY(-130%);pointer-events:none;transition:opacity .22s,transform .28s var(--ease)}
+body.mm-full .ws-fields{top:10px;margin:0}body.mm-full .mm-tools{top:68px;margin:0}body.mm-full .mm-text-edit{top:122px;margin:0}
+body.mm-full.mm-controls-on .ws-fields,body.mm-full.mm-controls-on .mm-tools,body.mm-full.mm-controls-on .mm-text-edit{opacity:1;transform:none;pointer-events:auto}
+body.mm-full .mm-pager{position:fixed;z-index:265;left:50%;bottom:10px;transform:translateX(-50%);margin:0;padding:6px;border-radius:12px;background:#11141bcc;border:1px solid #343b4b;opacity:.38;transition:opacity .2s}
+body.mm-full .mm-pager:hover,body.mm-full.mm-controls-on .mm-pager{opacity:1}
+body.mm-full .mm-hint{display:none}
 @media (max-width:900px){
   .shell{display:block;min-width:0}
   aside{position:sticky;top:0;z-index:50;height:auto;max-width:100vw;flex-direction:row;align-items:center;overflow-x:auto;overflow-y:hidden;padding:8px 10px;gap:4px;border-right:0;border-bottom:1px solid var(--line);box-shadow:0 8px 28px #0008;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
@@ -282,9 +286,9 @@ body.mm-full .mm-pager{margin-top:8px}
   .mbox{padding:18px;border-radius:16px;max-height:calc(100dvh - 20px);overflow:auto}
   .flash{min-height:150px;padding:15px;font-size:18px}
   .drop{padding:34px 18px}
-  .ws-head{margin-bottom:14px}.ws-save{padding-top:0}.ws-layout{grid-template-columns:1fr}.ws-list{max-height:180px}.ws-editor{min-height:0}
+  .ws-head{margin-bottom:14px}.ws-save{padding-top:0}.ws-layout,.ws-layout.maps-layout{grid-template-columns:1fr}.ws-list{max-height:180px}.ws-editor{min-height:0}
   .ws-fields{grid-template-columns:1fr}.ws-textarea{min-height:360px}.mm-tools .spacer{display:none}.mm-page-wrap{padding:8px}.mm-size{width:75px}
-  body.mm-full .ws-fields{grid-template-columns:minmax(0,1fr) 140px auto}body.mm-full .mm-page-wrap{height:calc(100dvh - 210px)}body.mm-full .ws-editor{padding:10px}
+  body.mm-full .ws-fields{grid-template-columns:minmax(0,1fr) 140px auto}body.mm-full .ws-fields,body.mm-full .mm-tools,body.mm-full .mm-text-edit{left:7px;right:7px}body.mm-full .mm-tools{top:66px}
   .etop .fname{order:-1;flex-basis:calc(100% - 75px)}
   .etop #eBack{order:-2}
   .etop #clearBtn,.etop #saveBtn{flex:1;justify-content:center}
@@ -1656,7 +1660,7 @@ function renderWorkspace(){const v=$('#v-workspace'),maps=WORKSPACE.tab==='maps'
  const active=items.find(x=>x.id===activeId)||items[0]||null;if(active){if(maps)WORKSPACE.activeMap=active.id;else WORKSPACE.activeNote=active.id}
  v.innerHTML=`<div class="ws-head"><div><h1>Notes & mind maps</h1><p class="sub">Build your revision ideas here. Everything autosaves on this device and uses your existing sync.</p></div><span class="ws-save" id="wsSave">Saved · included in cloud sync</span></div>
  <div class="ws-tabs"><button class="btn" id="wsNotes" aria-pressed="${!maps}">📝 Notes</button><button class="btn" id="wsMaps" aria-pressed="${maps}">🧠 Mind maps</button></div>
- <div class="ws-layout"><div class="card ws-list"><div class="ws-list-head"><b>${maps?'Mind maps':'Notes'}</b><button class="btn sm pri" id="wsNew">＋ New</button></div>
+ <div class="ws-layout${maps?' maps-layout':''}"><div class="card ws-list"><div class="ws-list-head"><b>${maps?'Mind maps':'Notes'}</b><button class="btn sm pri" id="wsNew">＋ New</button></div>
  ${items.length?items.slice().sort((a,b)=>b.updated-a.updated).map(x=>`<button class="ws-item${active&&x.id===active.id?' on':''}" data-ws-item="${esc(x.id)}"><b>${esc(x.title)}</b><small>${esc(wsSubjectName(x.subject))} · ${wsDate(x.updated)}</small></button>`).join(''):`<div class="ws-empty">No ${maps?'mind maps':'notes'} yet.<br>Press <b>New</b> to start.</div>`}</div>
  <section class="card ws-editor" id="wsEditor">${active?(maps?mapEditor(active):noteEditor(active)):`<div class="ws-empty" style="padding-top:170px">Create your first ${maps?'mind map':'note'} to get started.</div>`}</section></div>`;
  $('#wsNotes').onclick=()=>{WORKSPACE.tab='notes';WS_SELECTED='';wsSave();renderWorkspace()};
@@ -1682,7 +1686,7 @@ function wireMap(m){const p=activeMapPage(m),title=$('#wsTitle'),subject=$('#wsS
  const tool=(id,t)=>{$(id).onclick=()=>{WS_TOOL=t;WS_SELECTED='';renderWorkspace()}};tool('#mmPen','pen');tool('#mmHighlighter','highlighter');tool('#mmText','text');tool('#mmEraser','eraser');
  $('#mmColour').oninput=e=>{WS_COLOR=e.target.value;const selected=p.elements.find(x=>x.id===WS_SELECTED);if(selected){selected.color=WS_COLOR;m.updated=Date.now();wsSave();renderWorkspace()}};$('#mmSize').oninput=e=>{WS_SIZE=Number(e.target.value)};
  $('#mmUndo').onclick=()=>{if(!p.elements.length)return;p.elements.pop();WS_SELECTED='';m.updated=Date.now();wsSave(true);renderWorkspace()};
- $('#mmFullscreen').onclick=()=>{document.body.classList.toggle('mm-full');renderWorkspace()};
+ $('#mmFullscreen').onclick=async()=>{const fallback=()=>{document.body.classList.toggle('mm-full');document.body.classList.toggle('mm-controls-on',document.body.classList.contains('mm-full'));renderWorkspace();if(document.body.classList.contains('mm-full'))setTimeout(revealMapControls,0)};try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else fallback()}catch(e){fallback()}};
  $('#mmAddPage').onclick=()=>{const np={id:wsId('page'),elements:[]};m.pages.push(np);m.activePage=np.id;WS_SELECTED='';m.updated=Date.now();wsSave(true);renderWorkspace()};
  const pi=m.pages.indexOf(p);$('#mmPrev').onclick=()=>{m.activePage=m.pages[pi-1].id;WS_SELECTED='';renderWorkspace()};$('#mmNext').onclick=()=>{m.activePage=m.pages[pi+1].id;WS_SELECTED='';renderWorkspace()};
  $('#mmDeletePage').onclick=()=>{if(m.pages.length===1||!confirm(`Delete page ${pi+1}?`))return;m.pages.splice(pi,1);m.activePage=m.pages[Math.max(0,pi-1)].id;WS_SELECTED='';m.updated=Date.now();wsSave(true);renderWorkspace()};
@@ -1694,13 +1698,16 @@ function wireMap(m){const p=activeMapPage(m),title=$('#wsTitle'),subject=$('#wsS
   const q=point(e),el={id:wsId('mark'),type:WS_TOOL,color:WS_COLOR,width:WS_SIZE,points:[q]};p.elements.push(el);const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.dataset.el=el.id;path.setAttribute('stroke',el.color);path.setAttribute('stroke-width',WS_TOOL==='highlighter'?WS_SIZE*3:WS_SIZE);path.setAttribute('opacity',WS_TOOL==='highlighter'?'.32':'1');path.setAttribute('d',mapPath(el.points));svg.insertBefore(path,cursor);drawing={el,path};svg.setPointerCapture(e.pointerId)};
  svg.onpointermove=e=>{showCursor(e);if(!drawing)return;drawing.el.points.push(point(e));drawing.path.setAttribute('d',mapPath(drawing.el.points))};const finish=e=>{if(!drawing)return;if(drawing.el.points.length===1)drawing.el.points.push([drawing.el.points[0][0]+.1,drawing.el.points[0][1]+.1]);m.updated=Date.now();wsSave(true);drawing=null;try{svg.releasePointerCapture(e.pointerId)}catch(x){}};svg.onpointerup=finish;svg.onpointercancel=finish}
 function newMap(){const page={id:wsId('page'),elements:[]},m={id:wsId('map'),title:'Untitled mind map',subject:'general',updated:Date.now(),pages:[page],activePage:page.id};WORKSPACE.maps.push(m);WORKSPACE.activeMap=m.id;WS_SELECTED='';WS_TOOL='pen';wsSave(true);renderWorkspace();setTimeout(()=>$('#wsTitle')?.select(),0)}
-addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('mm-full')){document.body.classList.remove('mm-full');renderWorkspace();return}
+let MM_CONTROLS_TIMER=null;function revealMapControls(){if(!document.body.classList.contains('mm-full'))return;document.body.classList.add('mm-controls-on');clearTimeout(MM_CONTROLS_TIMER);MM_CONTROLS_TIMER=setTimeout(()=>document.body.classList.remove('mm-controls-on'),2200)}
+addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement&&location.hash.slice(1)==='workspace'&&WORKSPACE.tab==='maps';document.body.classList.toggle('mm-full',on);document.body.classList.toggle('mm-controls-on',on);if(on)revealMapControls();else clearTimeout(MM_CONTROLS_TIMER);if(location.hash.slice(1)==='workspace')renderWorkspace()});
+addEventListener('mousemove',e=>{if(document.body.classList.contains('mm-full')&&(e.clientY<90||document.body.classList.contains('mm-controls-on')&&e.clientY<160))revealMapControls()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('mm-full')&&!document.fullscreenElement){document.body.classList.remove('mm-full');document.body.classList.remove('mm-controls-on');renderWorkspace();return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&location.hash.slice(1)==='workspace'&&WORKSPACE.tab==='maps'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')){const undo=$('#mmUndo');if(undo){e.preventDefault();undo.click();toast('Undid last canvas action')}}});
 
 // ---------- routing ----------
 let lastView='home';
-function route(){const h=location.hash.slice(1)||'home';if($('#v-editor').classList.contains('on'))$('#eBack').click();side();
-  if(h!=='workspace')document.body.classList.remove('mm-full');
+function route(){const h=location.hash.slice(1)||'home';if($('#v-editor').classList.contains('on'))$('#eBack').click();side();document.body.classList.toggle('workspace-on',h==='workspace');
+  if(h!=='workspace'){document.body.classList.remove('mm-full','mm-controls-on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
   $$('main .view').forEach(v=>v.classList.remove('on'));
   if(COURSES.some(c=>c.id===h)){course(h);$('#v-course').classList.add('on')}
   else if(['plan','exams','library','workspace'].includes(h)){({plan,exams,library,workspace:studyWorkspace})[h]();$('#v-'+h).classList.add('on')}
