@@ -1466,11 +1466,13 @@ const saveDone=()=>store.set('kz_done',[...DONE]);
 const localDateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const dateFromKey=k=>new Date(k+'T12:00:00');
 const shiftDate=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-let TOPIC_MEMORY=store.get('kz_topic_memory',{}),TOPIC_PLAN=store.get('kz_topic_plan',{});
+const TOPIC_PLAN_VERSION=2,TOPIC_PLAN_RAW=store.get('kz_topic_plan',{});
+let TOPIC_MEMORY=store.get('kz_topic_memory',{}),TOPIC_PLAN=TOPIC_PLAN_RAW?.v===TOPIC_PLAN_VERSION?(TOPIC_PLAN_RAW.dates||{}):{},TOPIC_PLAN_NEEDS_MIGRATION=TOPIC_PLAN_RAW?.v!==TOPIC_PLAN_VERSION;
 const rankName=r=>({1:'Need practice',2:'Nearly there',3:'Know it'})[r]||'Not done';
 const rankInterval=(rank,old)=>rank===1?7:rank===2?14:old?.rank===3?Math.min(56,Math.max(28,(old.interval||28)+14)):28;
 function memoryFor(id){return TOPIC_MEMORY[id]||null}
 function saveMemory(){store.set('kz_topic_memory',TOPIC_MEMORY)}
+function saveTopicPlan(){store.set('kz_topic_plan',{v:TOPIC_PLAN_VERSION,dates:TOPIC_PLAN})}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2400)}
 const spUrl=(p,file)=>file?SP_ROOT+(SP_BASE+p).split('/').map(encodeURIComponent).join('/')+(/\.(docx?|pptx?)$/i.test(p)?'?web=1':''):SP_ROOT+'/KS4%20Student%20Learning%20Materials/Forms/AllItems.aspx?id='+encodeURIComponent((SP_BASE+p).replace(/\/$/,''));
 const yt=(c,q)=>'https://www.youtube.com/results?search_query='+encodeURIComponent((c?c+' ':'')+q);
@@ -1524,18 +1526,20 @@ function buildWeekDays(w,weekIndex){const days=Array.from({length:7},(_,i)=>{con
 const EXAM=new Date('2027-05-11T09:00:00');
 const PLAN_START=new Date('2026-11-23T00:00:00');
 const COURSE_DEADLINE=new Date('2026-12-31T23:59:59');
+const PLAN_END=new Date('2027-05-10T23:59:59'),DAILY_NEW_LIMIT=4,DAILY_TOPIC_LIMIT=5;
 function weekStarts(){const out=[];let d=new Date(PLAN_START);while(d<=new Date('2027-05-10')){out.push(new Date(d));d.setDate(d.getDate()+7)}return out}
 function scienceLevel(t){return /core practical|practical|experiment|variables|method|investigat/i.test(t.title)?'practical':/higher|calculation|equation|gradient|graph|evaluate|six-mark|6-mark/i.test(t.title)?'stretch':'core'}
 const mondayKey=d=>{const x=new Date(d),back=(x.getDay()+6)%7;x.setDate(x.getDate()-back);return localDateKey(x)};
 function courseDates(courseId,from,to){const out=[];for(let d=new Date(from);d<=to;d.setDate(d.getDate()+1))if(SUBJECT_DAY[d.getDay()]===courseId)out.push(new Date(d));return out}
 function ensureTopicPlan(){const today=new Date();today.setHours(0,0,0,0);const from=today>PLAN_START?today:PLAN_START;let changed=false;
- COURSES.forEach(c=>{const slots=courseDates(c.id,from,COURSE_DEADLINE);if(!slots.length)return;const valid=new Set(slots.map(localDateKey)),load=Object.fromEntries(slots.map(d=>[localDateKey(d),0]));
-  byC(c.id).forEach(t=>{const k=TOPIC_PLAN[t.id];if(!DONE.has(t.id)&&valid.has(k))load[k]++});
-  byC(c.id).filter(t=>!DONE.has(t.id)&&!valid.has(TOPIC_PLAN[t.id])).forEach(t=>{const k=Object.keys(load).sort((a,b)=>load[a]-load[b]||a.localeCompare(b))[0];TOPIC_PLAN[t.id]=k;load[k]++;changed=true})});
- if(changed)store.set('kz_topic_plan',TOPIC_PLAN)}
-function makeWeeks(){ensureTopicPlan();const weeks=weekStarts().map(d=>{const k=localDateKey(d);let kind='learn',label='';if(d>COURSE_DEADLINE){kind='review';label='Spaced review & exam practice'}if(k==='2027-02-15'){label='Half term: past-paper week'}else if(k==='2027-03-29'||k==='2027-04-05'){kind='papers';label='Easter: full timed papers'}else if(k==='2027-05-03'||k==='2027-05-10'){kind='papers';label='Final countdown: papers + quotes'}return{d,k,kind,label,tasks:[]}}),map=new Map(weeks.map(w=>[w.k,w]));
+ COURSES.forEach(c=>{const slots=courseDates(c.id,from,PLAN_END);if(!slots.length)return;const valid=new Set(slots.map(localDateKey)),load=Object.fromEntries(slots.map(d=>[localDateKey(d),0]));
+  byC(c.id).forEach(t=>{const k=TOPIC_PLAN[t.id];if(valid.has(k))load[k]++});
+  byC(c.id).filter(t=>!DONE.has(t.id)&&!valid.has(TOPIC_PLAN[t.id])).forEach(t=>{const k=Object.keys(load).find(k=>load[k]<DAILY_NEW_LIMIT);if(!k)return;TOPIC_PLAN[t.id]=k;load[k]++;changed=true})});
+ if(changed||TOPIC_PLAN_NEEDS_MIGRATION){saveTopicPlan();TOPIC_PLAN_NEEDS_MIGRATION=false}}
+function makeWeeks(){ensureTopicPlan();const weeks=weekStarts().map(d=>{const k=localDateKey(d);let kind='learn',label='';if(d>COURSE_DEADLINE){kind='review';label='Course progress, spaced review & exam practice'}if(k==='2027-02-15'){label='Half term: past-paper week'}else if(k==='2027-03-29'||k==='2027-04-05'){kind='papers';label='Easter: full timed papers'}else if(k==='2027-05-03'||k==='2027-05-10'){kind='papers';label='Final countdown: papers + quotes'}return{d,k,kind,label,tasks:[]}}),map=new Map(weeks.map(w=>[w.k,w]));
  T.forEach(t=>{const k=TOPIC_PLAN[t.id],w=k&&map.get(mondayKey(dateFromKey(k)));if(w)w.tasks.push({...t,planDate:k,planType:'learn'})});
- T.filter(t=>DONE.has(t.id)).forEach(t=>{const m=memoryFor(t.id);if(!m?.due)return;const dates=courseDates(t.c.id,dateFromKey(m.due),new Date('2027-05-10T23:59:59')),d=dates[0];if(!d)return;const k=localDateKey(d);if(TOPIC_PLAN[t.id]===k)return;const w=map.get(mondayKey(d));if(w)w.tasks.push({...t,planDate:k,planType:'review'})});
+ const load={};weeks.forEach(w=>w.tasks.forEach(t=>load[t.planDate]=(load[t.planDate]||0)+1));
+ T.filter(t=>DONE.has(t.id)).forEach(t=>{const m=memoryFor(t.id);if(!m?.due)return;const d=courseDates(t.c.id,dateFromKey(m.due),PLAN_END).find(d=>(load[localDateKey(d)]||0)<DAILY_TOPIC_LIMIT);if(!d)return;const k=localDateKey(d);if(TOPIC_PLAN[t.id]===k)return;const w=map.get(mondayKey(d));if(w){w.tasks.push({...t,planDate:k,planType:'review'});load[k]=(load[k]||0)+1}});
  const order=new Map(T.map((t,i)=>[t.id,i]));weeks.forEach((w,i)=>{w.tasks.sort((a,b)=>a.planDate.localeCompare(b.planDate)||(order.get(a.id)-order.get(b.id))||(a.planType==='review'?1:-1));w.days=buildWeekDays(w,i);w.practice=w.days.filter(d=>!d.skip).map(d=>d.practice)});return weeks}
 let WEEKS=makeWeeks();
 const refreshPlan=()=>{WEEKS=makeWeeks()};
@@ -1600,8 +1604,8 @@ function topicRow(t){const files=t.files.map(f=>/\.png$/.test(f)?`<button class=
 
 // ---------- plan view ----------
 function plan(){const wi=curWeek();
-  $('#v-plan').innerHTML=`<h1>My revision plan</h1><p class="sub">December course sprint: every unfinished GCSE specification point has a stable subject-day slot on or before 31 December. English is Monday, Maths Tuesday, Combined Science Wednesday, Computer Science Thursday, Geography Friday and Business Saturday. Rate each topic after studying it: Need practice returns next week, Nearly there in two weeks, and Know it on a longer freshness cycle.</p>
-  <div class="qexp" style="margin-top:18px"><b>Adaptive memory:</b> your previous ticks start as <b>Know it</b>. Re-rating a review schedules its next appearance automatically; no topic is removed from your completed-course progress.</div>
+  $('#v-plan').innerHTML=`<h1>My revision plan</h1><p class="sub">A manageable subject-a-day plan: English Monday, Maths Tuesday, Combined Science Wednesday, Computer Science Thursday, Geography Friday and Business Saturday. Each day is capped at five total items—up to four new topics plus one confidence review. December remains the priority target, but overflow rolls forward instead of overloading a day.</p>
+  <div class="qexp" style="margin-top:18px"><b>Adaptive memory:</b> Need practice returns first, Nearly there follows after two weeks, and Know it stays on a longer freshness cycle. A due review uses the reserved fifth slot, so the daily cap is never exceeded.</div>
   <div style="margin-top:14px" class="stag">${WEEKS.map((w,i)=>{const td=w.tasks.filter(t=>t.planType!=='review'&&DONE.has(t.id)).length,pd=w.practice.filter(p=>PRACTICE_DONE.has(p.id)).length,total=w.tasks.length+w.practice.length,p=total?Math.round((td+pd)/total*100):0;
    return `<div class="week${i===wi?' now open':''}" data-w="${i}"><div class="wh"><span class="wn">WEEK ${i+1}</span><h3>${w.k==='2026-11-23'?'Starts Tue 24 Nov':fmt(w.d)} ${w.label?'· '+esc(w.label):'· one subject each day'}</h3>${i===wi?'<span class="tag">THIS WEEK</span>':i<wi?'<span class="tag">past</span>':''}<div class="bar mini"><i data-w="${p}"></i></div></div>
    <div class="wb"><div class="qexp" style="margin:0 0 12px"><b>Daily structure:</b> complete the new course topics, re-rate any yellow REVIEW topics, then finish with exam questions.</div>${w.days.filter(d=>!d.skip).map((d)=>{const date=new Date(w.d);date.setDate(date.getDate()+w.days.indexOf(d));const done=d.topics.filter(t=>t.planType!=='review'&&DONE.has(t.id)).length+(PRACTICE_DONE.has(d.practice.id)?1:0),dayTotal=d.topics.length+1,subject=d.course?COURSES.find(c=>c.id===d.course):null;return `<div class="card" style="margin:10px 0;padding:14px 16px;${subject?`--c:${subject.color}`:''}"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><h3 style="margin:0;flex:1">${d.name} · ${fmt(date)}${subject?` · ${esc(subject.name)}`:''}</h3><span class="pill">${done}/${dayTotal} done</span></div>${d.topics.length?d.topics.map(topicPlanRow).join(''):`<p class="note" style="margin:8px 0">${d.weekday===0?'Catch up on unfinished topics and review the mistakes you recorded this week.':w.kind==='learn'?'Review flashcards or finish anything carried over for this subject.':'Work through a timed paper section for this subject and mark it carefully.'}</p>`}${practicePlanRow(d.practice)}</div>`}).join('')}</div></div>`}).join('')}</div>`;
@@ -1788,7 +1792,7 @@ window.SYNC=(()=>{const KEYS=['kz_done','kz_topic_memory','kz_topic_plan','kz_op
    let v=r.v;const mine=raw(k);
     if(!t[k]&&mine&&(k==='kz_done'||k==='kz_pp'||k==='kz_plumi_done')){try{v=JSON.stringify([...new Set([...JSON.parse(r.v),...JSON.parse(mine)])]);t[k]=Date.now();lsSet(k,v);changed=true;continue}catch(e){}}
    lsSet(k,v);t[k]=r.t;changed=true}}
-  if(changed){setTS(t);applying=true;try{DONE=new Set(store.get('kz_done',[]));TOPIC_MEMORY=store.get('kz_topic_memory',{});TOPIC_PLAN=store.get('kz_topic_plan',{});PRACTICE_DONE=new Set(store.get('kz_plumi_done',[]));openUnits=store.get('kz_open',{});exC=store.get('kz_exc','maths');QS=store.get('kz_qs',{});refreshPlan();route()}finally{applying=false}}
+  if(changed){setTS(t);applying=true;try{DONE=new Set(store.get('kz_done',[]));TOPIC_MEMORY=store.get('kz_topic_memory',{});const pr=store.get('kz_topic_plan',{});TOPIC_PLAN=pr?.v===TOPIC_PLAN_VERSION?(pr.dates||{}):{};TOPIC_PLAN_NEEDS_MIGRATION=pr?.v!==TOPIC_PLAN_VERSION;PRACTICE_DONE=new Set(store.get('kz_plumi_done',[]));openUnits=store.get('kz_open',{});exC=store.get('kz_exc','maths');QS=store.get('kz_qs',{});refreshPlan();route()}finally{applying=false}}
   return changed}
  function touch(k){if(applying||!KEYS.includes(k))return;const t=TS();t[k]=Date.now();setTS(t);if(mode){clearTimeout(timer);timer=setTimeout(push,300)}}
  // ---- GitHub Gist backend ----
