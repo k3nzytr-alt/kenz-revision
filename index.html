@@ -1466,7 +1466,7 @@ const saveDone=()=>store.set('kz_done',[...DONE]);
 const localDateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const dateFromKey=k=>new Date(k+'T12:00:00');
 const shiftDate=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-const TOPIC_PLAN_VERSION=2,TOPIC_PLAN_RAW=store.get('kz_topic_plan',{});
+const TOPIC_PLAN_VERSION=3,TOPIC_PLAN_RAW=store.get('kz_topic_plan',{});
 let TOPIC_MEMORY=store.get('kz_topic_memory',{}),TOPIC_PLAN=TOPIC_PLAN_RAW?.v===TOPIC_PLAN_VERSION?(TOPIC_PLAN_RAW.dates||{}):{},TOPIC_PLAN_NEEDS_MIGRATION=TOPIC_PLAN_RAW?.v!==TOPIC_PLAN_VERSION;
 const rankName=r=>({1:'Need practice',2:'Nearly there',3:'Know it'})[r]||'Not done';
 const rankInterval=(rank,old)=>rank===1?7:rank===2?14:old?.rank===3?Math.min(56,Math.max(28,(old.interval||28)+14)):28;
@@ -1526,26 +1526,32 @@ function buildWeekDays(w,weekIndex){const days=Array.from({length:7},(_,i)=>{con
 const EXAM=new Date('2027-05-11T09:00:00');
 const PLAN_START=new Date('2026-11-23T00:00:00');
 const COURSE_DEADLINE=new Date('2026-12-31T23:59:59');
-const PLAN_END=new Date('2027-05-10T23:59:59'),DAILY_NEW_LIMIT=4,DAILY_TOPIC_LIMIT=5;
+const PLAN_END=new Date('2027-05-10T23:59:59'),DAILY_NEW_LIMIT=4,DAILY_ENGLISH_NEW_LIMIT=3,DAILY_TOPIC_LIMIT=5;
 function weekStarts(){const out=[];let d=new Date(PLAN_START);while(d<=new Date('2027-05-10')){out.push(new Date(d));d.setDate(d.getDate()+7)}return out}
 function scienceLevel(t){return /core practical|practical|experiment|variables|method|investigat/i.test(t.title)?'practical':/higher|calculation|equation|gradient|graph|evaluate|six-mark|6-mark/i.test(t.title)?'stretch':'core'}
+function englishFocus(t){return /^Literature /.test(t.u.name)?`lit:${t.u.name}`:'lang'}
+function englishSlotMode(d){return Math.round((new Date(d).setHours(0,0,0,0)-new Date(PLAN_START).setHours(0,0,0,0))/6048e5)%2===0?'lit':'lang'}
 function legacyPastTasks(){const weeks=weekStarts().map(d=>{const k=localDateKey(d);let kind='learn';if(k==='2026-12-21'||k==='2026-12-28'||k==='2027-02-15')kind='review';else if(k==='2027-03-29'||k==='2027-04-05'||k==='2027-05-03'||k==='2027-05-10')kind='papers';return{d,k,kind,tasks:[]}}),learn=weeks.filter(w=>w.kind==='learn');
  const assignOrdered=id=>{const ts=byC(id);ts.forEach((t,i)=>learn[Math.min(learn.length-1,Math.floor(i*learn.length/ts.length))].tasks.push(t))};
  assignOrdered('science');assignOrdered('english');['geography','cs','business'].forEach(assignOrdered);COURSES.filter(c=>!['english','science','geography','cs','business'].includes(c.id)).forEach(c=>assignOrdered(c.id));
  const first=weeks.find(w=>w.k==='2026-11-23'),nextEnglish=weeks.find(w=>w.k==='2026-11-30');if(first&&nextEnglish){const carried=first.tasks.filter(t=>t.c.id==='english');first.tasks=first.tasks.filter(t=>t.c.id!=='english');nextEnglish.tasks.unshift(...carried)}
- const today=localDateKey(new Date()),out={};weeks.forEach(w=>{for(let i=0;i<7;i++){const d=shiftDate(w.d,i),k=localDateKey(d),course=SUBJECT_DAY[d.getDay()];if(k<today&&course&&!(w.k==='2026-11-23'&&d.getDay()===1))out[k]=w.tasks.filter(t=>t.c.id===course).map(t=>({...t,planDate:k,planType:'legacy'}))}});return out}
+ const today=localDateKey(new Date()),out={};weeks.forEach(w=>{for(let i=0;i<7;i++){const d=shiftDate(w.d,i),k=localDateKey(d),course=SUBJECT_DAY[d.getDay()];if(k<today&&course&&!(w.k==='2026-11-23'&&d.getDay()===1)){let topics=w.tasks.filter(t=>t.c.id===course);if(course==='english'){const mode=englishSlotMode(d);topics=topics.filter(t=>englishFocus(t).startsWith(mode));if(mode==='lit'&&topics.length){const focus=englishFocus(topics[0]);topics=topics.filter(t=>englishFocus(t)===focus)}topics=topics.slice(0,DAILY_ENGLISH_NEW_LIMIT)}out[k]=topics.map(t=>({...t,planDate:k,planType:'legacy'}))}}});return out}
 const mondayKey=d=>{const x=new Date(d),back=(x.getDay()+6)%7;x.setDate(x.getDate()-back);return localDateKey(x)};
 function courseDates(courseId,from,to){const out=[];for(let d=new Date(from);d<=to;d.setDate(d.getDate()+1))if(SUBJECT_DAY[d.getDay()]===courseId)out.push(new Date(d));return out}
 function ensureTopicPlan(){const today=new Date();today.setHours(0,0,0,0);const from=today>PLAN_START?today:PLAN_START;let changed=false;
  COURSES.forEach(c=>{const slots=courseDates(c.id,from,PLAN_END);if(!slots.length)return;const valid=new Set(slots.map(localDateKey)),load=Object.fromEntries(slots.map(d=>[localDateKey(d),0]));
   byC(c.id).forEach(t=>{const k=TOPIC_PLAN[t.id];if(valid.has(k))load[k]++});
+  if(c.id==='english'){
+   const pending=byC(c.id).filter(t=>!DONE.has(t.id)&&!valid.has(TOPIC_PLAN[t.id])),lang=pending.filter(t=>englishFocus(t)==='lang'),lit=pending.filter(t=>englishFocus(t)!=='lang'),langSlots=slots.filter(d=>englishSlotMode(d)==='lang'),litSlots=slots.filter(d=>englishSlotMode(d)==='lit');
+   lang.forEach(t=>{const d=langSlots.find(d=>load[localDateKey(d)]<DAILY_ENGLISH_NEW_LIMIT);if(!d)return;const k=localDateKey(d);TOPIC_PLAN[t.id]=k;load[k]++;changed=true});
+   let slotAt=0;for(let i=0;i<lit.length;){const focus=englishFocus(lit[i]),group=[];while(i<lit.length&&englishFocus(lit[i])===focus)group.push(lit[i++]);let lastUsed=slotAt;group.forEach(t=>{while(slotAt<litSlots.length&&load[localDateKey(litSlots[slotAt])]>=DAILY_ENGLISH_NEW_LIMIT)slotAt++;if(slotAt>=litSlots.length)return;const k=localDateKey(litSlots[slotAt]);TOPIC_PLAN[t.id]=k;load[k]++;lastUsed=slotAt;changed=true});slotAt=lastUsed+1}return}
   byC(c.id).filter(t=>!DONE.has(t.id)&&!valid.has(TOPIC_PLAN[t.id])).forEach(t=>{const k=Object.keys(load).find(k=>load[k]<DAILY_NEW_LIMIT);if(!k)return;TOPIC_PLAN[t.id]=k;load[k]++;changed=true})});
  if(changed||TOPIC_PLAN_NEEDS_MIGRATION){saveTopicPlan();TOPIC_PLAN_NEEDS_MIGRATION=false}}
 function makeWeeks(){ensureTopicPlan();const weeks=weekStarts().map(d=>{const k=localDateKey(d);let kind='learn',label='';if(d>COURSE_DEADLINE){kind='review';label='Course progress, spaced review & exam practice'}if(k==='2027-02-15'){label='Half term: past-paper week'}else if(k==='2027-03-29'||k==='2027-04-05'){kind='papers';label='Easter: full timed papers'}else if(k==='2027-05-03'||k==='2027-05-10'){kind='papers';label='Final countdown: papers + quotes'}return{d,k,kind,label,tasks:[]}}),map=new Map(weeks.map(w=>[w.k,w]));
  T.forEach(t=>{const k=TOPIC_PLAN[t.id],w=k&&map.get(mondayKey(dateFromKey(k)));if(w)w.tasks.push({...t,planDate:k,planType:'learn'})});
  Object.entries(legacyPastTasks()).forEach(([k,tasks])=>{const w=map.get(mondayKey(dateFromKey(k)));if(w)tasks.forEach(t=>{if(!w.tasks.some(x=>x.id===t.id&&x.planDate===k))w.tasks.push(t)})});
- const load={};weeks.forEach(w=>w.tasks.forEach(t=>load[t.planDate]=(load[t.planDate]||0)+1));
- T.filter(t=>DONE.has(t.id)).forEach(t=>{const m=memoryFor(t.id);if(!m?.due)return;const d=courseDates(t.c.id,dateFromKey(m.due),PLAN_END).find(d=>(load[localDateKey(d)]||0)<DAILY_TOPIC_LIMIT);if(!d)return;const k=localDateKey(d);if(TOPIC_PLAN[t.id]===k)return;const w=map.get(mondayKey(d));if(w){w.tasks.push({...t,planDate:k,planType:'review'});load[k]=(load[k]||0)+1}});
+ const load={},englishDayFocus={};weeks.forEach(w=>w.tasks.forEach(t=>{load[t.planDate]=(load[t.planDate]||0)+1;if(t.c.id==='english')englishDayFocus[t.planDate]=englishFocus(t)}));
+ T.filter(t=>DONE.has(t.id)).forEach(t=>{const m=memoryFor(t.id);if(!m?.due)return;const focus=t.c.id==='english'?englishFocus(t):null,d=courseDates(t.c.id,dateFromKey(m.due),PLAN_END).find(d=>{const k=localDateKey(d);if((load[k]||0)>=DAILY_TOPIC_LIMIT)return false;if(!focus)return true;const mode=englishSlotMode(d);return focus.startsWith(mode)&&(!englishDayFocus[k]||englishDayFocus[k]===focus)});if(!d)return;const k=localDateKey(d);if(TOPIC_PLAN[t.id]===k)return;const w=map.get(mondayKey(d));if(w){w.tasks.push({...t,planDate:k,planType:'review'});load[k]=(load[k]||0)+1;if(focus)englishDayFocus[k]=focus}});
  const order=new Map(T.map((t,i)=>[t.id,i]));weeks.forEach((w,i)=>{w.tasks.sort((a,b)=>a.planDate.localeCompare(b.planDate)||(order.get(a.id)-order.get(b.id))||(a.planType==='review'?1:-1));w.days=buildWeekDays(w,i);w.practice=w.days.filter(d=>!d.skip).map(d=>d.practice)});return weeks}
 let WEEKS=makeWeeks();
 const refreshPlan=()=>{WEEKS=makeWeeks()};
@@ -1610,7 +1616,7 @@ function topicRow(t){const files=t.files.map(f=>/\.png$/.test(f)?`<button class=
 
 // ---------- plan view ----------
 function plan(){const wi=curWeek();
-  $('#v-plan').innerHTML=`<h1>My revision plan</h1><p class="sub">A manageable subject-a-day plan: English Monday, Maths Tuesday, Combined Science Wednesday, Computer Science Thursday, Geography Friday and Business Saturday. Science now follows the specification in order: Biology first, then Chemistry, then Physics. Past-day lists stay in place, and from today onward each day is capped at five total items.</p>
+  $('#v-plan').innerHTML=`<h1>My revision plan</h1><p class="sub">A manageable subject-a-day plan: English Monday, Maths Tuesday, Combined Science Wednesday, Computer Science Thursday, Geography Friday and Business Saturday. English alternates between Language and Literature; Literature Mondays cover one text only and have three new topics at most. Science follows the specification in order: Biology first, then Chemistry, then Physics.</p>
   <div class="qexp" style="margin-top:18px"><b>Adaptive memory:</b> Need practice returns first, Nearly there follows after two weeks, and Know it stays on a longer freshness cycle. A due review uses the reserved fifth slot, so the daily cap is never exceeded.</div>
   <div style="margin-top:14px" class="stag">${WEEKS.map((w,i)=>{const td=w.tasks.filter(t=>t.planType!=='review'&&DONE.has(t.id)).length,pd=w.practice.filter(p=>PRACTICE_DONE.has(p.id)).length,total=w.tasks.length+w.practice.length,p=total?Math.round((td+pd)/total*100):0;
    return `<div class="week${i===wi?' now open':''}" data-w="${i}"><div class="wh"><span class="wn">WEEK ${i+1}</span><h3>${w.k==='2026-11-23'?'Starts Tue 24 Nov':fmt(w.d)} ${w.label?'· '+esc(w.label):'· one subject each day'}</h3>${i===wi?'<span class="tag">THIS WEEK</span>':i<wi?'<span class="tag">past</span>':''}<div class="bar mini"><i data-w="${p}"></i></div></div>
