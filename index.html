@@ -1466,7 +1466,7 @@ const saveDone=()=>store.set('kz_done',[...DONE]);
 const localDateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const dateFromKey=k=>new Date(k+'T12:00:00');
 const shiftDate=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-const TOPIC_PLAN_VERSION=8,TOPIC_PLAN_RAW=store.get('kz_topic_plan',{});
+const TOPIC_PLAN_VERSION=9,TOPIC_PLAN_RAW=store.get('kz_topic_plan',{});
 let TOPIC_MEMORY=store.get('kz_topic_memory',{}),TOPIC_PLAN=TOPIC_PLAN_RAW?.v===TOPIC_PLAN_VERSION?(TOPIC_PLAN_RAW.dates||{}):{},TOPIC_PLAN_NEEDS_MIGRATION=TOPIC_PLAN_RAW?.v!==TOPIC_PLAN_VERSION;
 const rankName=r=>({1:'Need practice',2:'Nearly there',3:'Know it'})[r]||'Not done';
 const rankInterval=(rank,old)=>rank===1?7:rank===2?14:old?.rank===3?Math.min(56,Math.max(28,(old.interval||28)+14)):28;
@@ -1538,7 +1538,8 @@ const PLAN_END=new Date('2027-05-10T23:59:59'),DAILY_NEW_LIMIT=4,DAILY_ENGLISH_N
 function weekStarts(){const out=[];let d=new Date(PLAN_START);while(d<=new Date('2027-05-10')){out.push(new Date(d));d.setDate(d.getDate()+7)}return out}
 function scienceLevel(t){return /core practical|practical|experiment|variables|method|investigat/i.test(t.title)?'practical':/higher|calculation|equation|gradient|graph|evaluate|six-mark|6-mark/i.test(t.title)?'stretch':'core'}
 function scienceBranch(t){return ((/^\w+/.exec(t.u.name)||['science'])[0]).toLowerCase()}
-function scienceTrack(branch){return byC('science').filter(t=>scienceBranch(t)===branch&&!/^0\b/.test(t.title)&&cognitoVideo(t))}
+const SCIENCE_PPE_UNITS={biology:/^Biology Topic (?:1|6|7|8|9)\b/,chemistry:/^Chemistry Topic (?:1|2|3|4)\b/,physics:/^Physics Topic (?:2|3|4|5|6)\b/};
+function scienceTrack(branch){return byC('science').filter(t=>scienceBranch(t)===branch&&SCIENCE_PPE_UNITS[branch]?.test(t.u.name)&&!/^0\b/.test(t.title)&&cognitoVideo(t))}
 function englishFocus(t){return /^Literature /.test(t.u.name)?`lit:${t.u.name}`:'lang'}
 function englishSlotMode(d){return Math.round((new Date(d).setHours(0,0,0,0)-new Date(PLAN_START).setHours(0,0,0,0))/6048e5)%2===0?'lit':'lang'}
 function legacyPastTasks(){const weeks=weekStarts().map(d=>{const k=localDateKey(d);let kind='learn';if(k==='2026-12-21'||k==='2026-12-28'||k==='2027-02-15')kind='review';else if(k==='2027-03-29'||k==='2027-04-05'||k==='2027-05-03'||k==='2027-05-10')kind='papers';return{d,k,kind,tasks:[]}}),learn=weeks.filter(w=>w.kind==='learn');
@@ -1629,7 +1630,8 @@ function topicRow(t){const files=t.files.map(f=>/\.png$/.test(f)?`<button class=
 
 // ---------- plan view ----------
 function plan(){const wi=curWeek();
-  $('#v-plan').innerHTML=`<h1>My revision plan</h1><p class="sub">A manageable subject-a-day plan: English Monday, Maths Tuesday, Combined Science Wednesday, Computer Science Thursday, Geography Friday and Business Saturday. English alternates between Language and Literature; Literature Mondays cover one text only and have three new topics at most. Every Science Wednesday has one Biology, one Chemistry and one Physics topic, with each strand starting from topic 1 and moving forward in order. Planner topics use direct Cognito videos only.</p>
+  $('#v-plan').innerHTML=`<h1>My revision plan</h1><p class="sub">A manageable subject-a-day plan: English Monday, Maths Tuesday, Combined Science Wednesday, Computer Science Thursday, Geography Friday and Business Saturday. English alternates between Language and Literature; Literature Mondays cover one text only and have three new topics at most. Every Science Wednesday has one Biology, one Chemistry and one Physics topic from Miss Carlisle's PPE list, moving through each strand in order. Planner topics use direct Cognito videos only.</p>
+  <div class="qexp" style="margin-top:18px"><b>Science PPE scope:</b> Biology Paper 2 — sections 1, 6, 7, 8 and 9. Chemistry Paper 1 — sections 10, 11, 12 and 13. Physics Paper 1 — sections 17, 18, 19 and 20.</div>
   <div class="qexp" style="margin-top:18px"><b>Adaptive memory:</b> Need practice returns first, Nearly there follows after two weeks, and Know it stays on a longer freshness cycle. A due review uses the reserved review slot, so the daily cap is never exceeded.</div>
   <div style="margin-top:14px" class="stag">${WEEKS.map((w,i)=>{const td=w.tasks.filter(t=>t.planType!=='review'&&DONE.has(t.id)).length,pd=w.practice.filter(p=>PRACTICE_DONE.has(p.id)).length,total=w.tasks.length+w.practice.length,p=total?Math.round((td+pd)/total*100):0;
    return `<div class="week${i===wi?' now open':''}" data-w="${i}"><div class="wh"><span class="wn">WEEK ${i+1}</span><h3>${w.k==='2026-11-23'?'Starts Tue 24 Nov':fmt(w.d)} ${w.label?'· '+esc(w.label):'· one subject each day'}</h3>${i===wi?'<span class="tag">THIS WEEK</span>':i<wi?'<span class="tag">past</span>':''}<div class="bar mini"><i data-w="${p}"></i></div></div>
