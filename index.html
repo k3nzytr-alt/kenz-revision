@@ -1466,7 +1466,7 @@ const saveDone=()=>store.set('kz_done',[...DONE]);
 const localDateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const dateFromKey=k=>new Date(k+'T12:00:00');
 const shiftDate=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-const TOPIC_PLAN_VERSION=12,TOPIC_PLAN_RAW=store.get('kz_topic_plan',{});
+const TOPIC_PLAN_VERSION=13,TOPIC_PLAN_RAW=store.get('kz_topic_plan',{});
 let TOPIC_MEMORY=store.get('kz_topic_memory',{}),TOPIC_PLAN=TOPIC_PLAN_RAW?.v===TOPIC_PLAN_VERSION?(TOPIC_PLAN_RAW.dates||{}):{},TOPIC_PLAN_NEEDS_MIGRATION=TOPIC_PLAN_RAW?.v!==TOPIC_PLAN_VERSION;
 const rankName=r=>({1:'Need practice',2:'Nearly there',3:'Know it'})[r]||'Not done';
 const rankInterval=(rank,old)=>rank===1?7:rank===2?14:old?.rank===3?Math.min(56,Math.max(28,(old.interval||28)+14)):28;
@@ -1541,7 +1541,7 @@ function scienceLevel(t){return /core practical|practical|experiment|variables|m
 function scienceBranch(t){return ((/^\w+/.exec(t.u.name)||['science'])[0]).toLowerCase()}
 const SCIENCE_PPE_UNITS={biology:/^Biology Topic (?:1|6|7|8|9)\b/,chemistry:/^Chemistry Topic (?:1|2|3|4)\b/,physics:/^Physics Topic (?:2|3|4|5|6)\b/};
 function scienceTrack(branch){return byC('science').filter(t=>scienceBranch(t)===branch&&SCIENCE_PPE_UNITS[branch]?.test(t.u.name)&&!/^0\b/.test(t.title)&&cognitoVideo(t))}
-const DECEMBER_SCIENCE_STEPS={'2026-12-02':0,'2026-12-09':1,'2026-12-16':2,'2026-12-23':3,'2026-12-30':4};
+const DECEMBER_SCIENCE_STEPS={'2026-12-02':0,'2026-12-09':0,'2026-12-16':1,'2026-12-23':2,'2026-12-30':3};
 function decemberScienceTasks(k){const step=DECEMBER_SCIENCE_STEPS[k];if(step==null)return[];return['biology','chemistry','physics'].map(branch=>{const source=scienceTrack(branch)[step];return source?{...source,id:`science-ppe:${k}:${branch}`,sourceId:source.id,displayTitle:source.title,planDate:k,planType:'ppe'}:null}).filter(Boolean)}
 function englishFocus(t){return /^Literature /.test(t.u.name)?`lit:${t.u.name}`:'lang'}
 function englishSlotMode(d){return Math.round((new Date(d).setHours(0,0,0,0)-new Date(PLAN_START).setHours(0,0,0,0))/6048e5)%2===0?'lit':'lang'}
@@ -1552,7 +1552,7 @@ function legacyPastTasks(){const weeks=weekStarts().map(d=>{const k=localDateKey
  const today=localDateKey(new Date()),out={},scienceTopics=Object.fromEntries(['biology','chemistry','physics'].map(b=>[b,scienceTrack(b)]));let scienceAt=0;weeks.forEach(w=>{for(let i=0;i<7;i++){const d=shiftDate(w.d,i),k=localDateKey(d),course=SUBJECT_DAY[d.getDay()];if(k<today&&course&&!(w.k==='2026-11-23'&&d.getDay()===1)){let topics=w.tasks.filter(t=>t.c.id===course);if(course==='english'){const mode=englishSlotMode(d);topics=topics.filter(t=>englishFocus(t).startsWith(mode));if(mode==='lit'&&topics.length){const focus=englishFocus(topics[0]);topics=topics.filter(t=>englishFocus(t)===focus)}topics=topics.slice(0,DAILY_ENGLISH_NEW_LIMIT)}else if(course==='science'){topics=decemberScienceTasks(k);if(!topics.length&&d>=SCIENCE_SEQUENCE_START){topics=['biology','chemistry','physics'].map(b=>scienceTopics[b][scienceAt]).filter(Boolean);scienceAt++}}out[k]=topics.map(t=>t.planType?{...t}:{...t,planDate:k,planType:'legacy'})}}});return out}
 const mondayKey=d=>{const x=new Date(d),back=(x.getDay()+6)%7;x.setDate(x.getDate()-back);return localDateKey(x)};
 function courseDates(courseId,from,to){const out=[];for(let d=new Date(from);d<=to;d.setDate(d.getDate()+1))if(SUBJECT_DAY[d.getDay()]===courseId)out.push(new Date(d));return out}
-function pastScienceTopicIds(today){const yesterday=shiftDate(today,-1),count=Object.keys(DECEMBER_SCIENCE_STEPS).length+courseDates('science',SCIENCE_SEQUENCE_START,yesterday).length,ids=[];['biology','chemistry','physics'].forEach(b=>ids.push(...scienceTrack(b).slice(0,count).map(t=>t.id)));return new Set(ids)}
+function pastScienceTopicIds(today){const yesterday=shiftDate(today,-1),decemberCount=Math.max(...Object.values(DECEMBER_SCIENCE_STEPS))+1,count=decemberCount+courseDates('science',SCIENCE_SEQUENCE_START,yesterday).length,ids=[];['biology','chemistry','physics'].forEach(b=>ids.push(...scienceTrack(b).slice(0,count).map(t=>t.id)));return new Set(ids)}
 function ensureTopicPlan(){const today=new Date();today.setHours(0,0,0,0);const from=today>PLAN_START?today:PLAN_START;let changed=false;
  COURSES.forEach(c=>{let slots=courseDates(c.id,from,PLAN_END);if(c.id==='science')slots=slots.filter(d=>DECEMBER_SCIENCE_STEPS[localDateKey(d)]==null);if(!slots.length)return;const valid=new Set(slots.map(localDateKey)),load=Object.fromEntries(slots.map(d=>[localDateKey(d),0]));
   const covered=c.id==='science'?pastScienceTopicIds(today):null;if(covered)covered.forEach(id=>{if(TOPIC_PLAN[id]){delete TOPIC_PLAN[id];changed=true}});
@@ -1636,7 +1636,7 @@ function topicRow(t){const files=t.files.map(f=>/\.png$/.test(f)?`<button class=
 function plan(){const wi=curWeek();
   $('#v-plan').innerHTML=`<h1>My revision plan</h1><p class="sub">A manageable subject-a-day plan: English Monday, Maths Tuesday, Combined Science Wednesday, Computer Science Thursday, Geography Friday and Business Saturday. English alternates between Language and Literature; Literature Mondays cover one text only and have three new topics at most. Each Science Wednesday has exactly one Biology subtopic, one Chemistry subtopic and one Physics subtopic, each with one direct Cognito video.</p>
   <div class="qexp" style="margin-top:18px"><b>Science PPE scope:</b> Biology Paper 2 — sections 1, 6, 7, 8 and 9. Chemistry Paper 1 — sections 10, 11, 12 and 13. Physics Paper 1 — sections 17, 18, 19 and 20.</div>
-  <div class="qexp" style="margin-top:12px"><b>Science pace:</b> only three subtopics each Wednesday — one Biology, one Chemistry and one Physics. They move through the PPE content in syllabus order and continue into January without repeating.</div>
+  <div class="qexp" style="margin-top:12px"><b>Science pace:</b> the active sequence starts from the first PPE subtopics on Wednesday 9 December. Each Wednesday has one Biology, one Chemistry and one Physics subtopic, continuing in syllabus order into January without skipping.</div>
   <div class="qexp" style="margin-top:18px"><b>Adaptive memory:</b> Need practice returns first, Nearly there follows after two weeks, and Know it stays on a longer freshness cycle. A due review uses the reserved review slot, so the daily cap is never exceeded.</div>
   <div style="margin-top:14px" class="stag">${WEEKS.map((w,i)=>{const td=w.tasks.filter(t=>t.planType!=='review'&&DONE.has(t.id)).length,pd=w.practice.filter(p=>PRACTICE_DONE.has(p.id)).length,total=w.tasks.length+w.practice.length,p=total?Math.round((td+pd)/total*100):0;
    return `<div class="week${i===wi?' now open':''}" data-w="${i}"><div class="wh"><span class="wn">WEEK ${i+1}</span><h3>${w.k==='2026-11-23'?'Starts Tue 24 Nov':fmt(w.d)} ${w.label?'· '+esc(w.label):'· one subject each day'}</h3>${i===wi?'<span class="tag">THIS WEEK</span>':i<wi?'<span class="tag">past</span>':''}<div class="bar mini"><i data-w="${p}"></i></div></div>
