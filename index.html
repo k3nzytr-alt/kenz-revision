@@ -192,6 +192,7 @@ h2{font-size:19px;letter-spacing:-.01em;margin:0;font-weight:700}
 .empty{display:grid;place-items:center;height:100%;color:var(--muted);text-align:center;padding:40px}
 .drop{border:2px dashed #3a4254;border-radius:18px;padding:50px 30px;text-align:center;transition:all .2s}
 .drop.over{border-color:var(--acc);background:#7c8cff10}
+.mocksubjects{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:18px 0}.mocksubject{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px;text-align:left}.mocksubject.active{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.mockgroup{margin:12px 0}.mockgroup summary{cursor:pointer;font-weight:700;padding:13px 16px}.mockitem{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-top:1px solid var(--line)}.mockitem input{accent-color:var(--good);width:18px;height:18px;margin:2px 0 0;flex:none}.mockitem.done .mockdetail{text-decoration:line-through;color:var(--dim)}.mockmeta{color:var(--muted);font-size:13px}
 .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:20px;text-align:left}
 /* notes + mind maps */
 .ws-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
@@ -242,7 +243,7 @@ body.mm-full .mm-hint{display:none}
   aside::-webkit-scrollbar{display:none}
   .brand,.navh{display:none}
   .nav{flex:0 0 auto;min-height:42px;padding:9px 11px;white-space:nowrap}
-  .nav .pc{display:none}
+  .nav .pc{display:inline;font-size:10px;margin-left:2px}
   main{width:100%;max-width:none;padding:20px 16px 80px}
   .cols{grid-template-columns:minmax(0,1fr)}
   .hero{grid-template-columns:minmax(0,1fr)}
@@ -333,6 +334,7 @@ body.mm-full .mm-hint{display:none}
   <section class="view" id="v-home"></section>
   <section class="view" id="v-course"></section>
   <section class="view" id="v-plan"></section>
+  <section class="view" id="v-mocks"></section>
   <section class="view" id="v-exams"></section>
   <section class="view" id="v-library"></section>
   <section class="view" id="v-workspace"></section>
@@ -362,6 +364,7 @@ body.mm-full .mm-hint{display:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="video-map.js?v=20261124-2"></script>
+<script src="mock-data.js"></script>
 <script>
 // ---------- COURSE DATA (full specifications) ----------
 // topic: [title, youtube query, hosted files[], quizId, sharepointPath]
@@ -1495,7 +1498,8 @@ const MGMAP={"N1 Ordering integers, decimals & fractions":["1.5"],"N2 Place valu
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(window.SYNC)SYNC.touch(k)}};
+let saveWarningShown=false;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){console.error('Save failed',e);if(!saveWarningShown){saveWarningShown=true;toast('Save failed: browser storage is full or blocked. Export a backup or free space.')}}if(window.SYNC)SYNC.touch(k)}};
 let DONE=new Set(store.get('kz_done',[]));
 const saveDone=()=>store.set('kz_done',[...DONE]);
 const localDateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1649,6 +1653,7 @@ function side(){const h=location.hash.slice(1)||'home';
   $('#side').innerHTML=`<div class="brand"><i>K</i>Revision</div>
   <a class="nav ${h==='home'?'on':''}" href="#home">🏠&nbsp; Dashboard</a>
   <a class="nav ${h==='plan'?'on':''}" href="#plan">🗓&nbsp; My plan</a>
+  <a class="nav ${h==='mocks'?'on':''}" href="#mocks">🎯&nbsp; Mock prep</a>
   <a class="nav ${h==='exams'?'on':''}" href="#exams">📝&nbsp; Exams & papers</a>
   <a class="nav ${h==='library'?'on':''}" href="#library">✏️&nbsp; PDF editor</a>
   <a class="nav ${h==='workspace'?'on':''}" href="#workspace">🧠&nbsp; Notes & mind maps</a>
@@ -1711,6 +1716,23 @@ function plan(){const now=new Date(),start=simpleWeekStart(now),days=Array.from(
   <div class="grid g3 stag" style="margin-top:18px">${days.map(({date,subject})=>simpleSubjectCard(subject,date,localDateKey(date)===localDateKey(now))).join('')}</div>
   <div class="qexp" style="margin-top:18px"><b>That is the whole plan.</b> Videos, notes, questions and detailed topic lists stay inside each course, so you only see them when you decide to open that subject.</div>`;
   setTimeout(animBars,60)}
+const MOCK_META={business:['Edexcel 1BS0','Paper 1 & Paper 2','5 Jan (Paper 1) · 14 Jan (Paper 2)'],maths:['AQA 8300 · Higher','Papers 1 & 2','6 Jan (non-calculator) · 22 Jan (calculator)'],biology:['AQA 8464 · Higher','Paper 2','7 Jan'],chemistry:['AQA 8464 · Higher','Paper 1','12 Jan'],physics:['AQA 8464 · Higher','Paper 1','18 Jan'],geography:['OCR A J383','Papers 1 & 2','7 Jan (Paper 1) · 18 Jan (Paper 2)'],'english-language':['Edexcel 1EN0','Paper 2','8 Jan'],'english-literature':['Edexcel 1ET0','Romeo & Juliet · Journey’s End','11 Jan'],'computer-science':['OCR J277','Paper 2','20 Jan']};
+function downloadAppBackup(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('kz_')&&!['kz_gh','kz_gist','kz_ts'].includes(k)){try{data[k]=JSON.parse(localStorage.getItem(k))}catch(e){}}}const blob=new Blob([JSON.stringify({app:'kenz-revision',version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`kenz-revision-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Backup downloaded')}
+async function restoreAppBackup(file){try{const b=JSON.parse(await file.text()),data=b.data||b;if(b.app&&b.app!=='kenz-revision')throw new Error('That backup is for a different app');let n=0;for(const [k,inc] of Object.entries(data)){if(!k.startsWith('kz_')||['kz_gh','kz_gist','kz_ts'].includes(k))continue;const cur=store.get(k,null);let merged=inc;if(Array.isArray(cur)&&Array.isArray(inc))merged=[...new Set([...cur,...inc])];else if(cur&&inc&&typeof cur==='object'&&typeof inc==='object'&&!Array.isArray(cur)&&!Array.isArray(inc))merged={...inc,...cur};else if(cur!=null)continue;store.set(k,merged);n++}toast(`Backup restored · ${n} data items merged`);if(window.SYNC)SYNC.sync();if(location.hash==='#mocks')mockPrep()}catch(e){toast('Could not read that backup file');console.warn(e)}}
+let selectedMockSubject='business';
+function mockItems(subject){return subject.groups.flatMap((g,gi)=>g.items.map((it,ii)=>({key:`${subject.id}|${g.paper}|${g.name}|${ii}`,group:g,gi,ii,it})))}
+function mockPct(subject,progress){const items=mockItems(subject);return items.length?Math.round(items.filter(x=>progress[x.key]).length/items.length*100):0}
+function mockPrep(){const progress=store.get('kz_mock_progress',{}),active=MOCK_DATA.find(s=>s.id===selectedMockSubject)||MOCK_DATA[0],all=MOCK_DATA.flatMap(mockItems),done=all.filter(x=>progress[x.key]).length;
+ $('#v-mocks').innerHTML=`<div class="stag"><h1>Mock preparation</h1><p class="sub">Your mock checklist, organised by subject, paper and specification area. Tick each subtopic as you revise it; it autosaves on this device.</p>
+ <div class="row" style="margin-top:16px;align-items:center"><div class="pill">${done} / ${all.length} checklist items · ${all.length?Math.round(done/all.length*100):0}% complete</div><div class="pill">Last save is automatic</div><button class="btn sm" id="mockBackup">Download backup</button><button class="btn sm" id="mockRestore">Restore backup</button><input type="file" id="mockBackupFile" accept="application/json,.json" hidden></div>
+ <div class="mocksubjects">${MOCK_DATA.map(s=>{const meta=MOCK_META[s.id]||[],n=mockItems(s).length,d=mockItems(s).filter(x=>progress[x.key]).length,p=n?Math.round(d/n*100):0;return `<button class="mocksubject${s.id===active.id?' active':''}" data-mock-subject="${s.id}"><b>${esc(s.name)}</b><div class="mockmeta">${esc(meta[0]||'GCSE')} · ${esc(meta[1]||'Mock papers')}</div><div class="mockmeta">${d}/${n} topics · ${p}%</div><div class="bar" style="margin-top:8px"><i style="width:${p}%;background:var(--good)"></i></div></button>`}).join('')}</div>
+ <div class="card" style="margin-bottom:14px"><div class="row" style="align-items:center;justify-content:space-between"><div><h2>${esc(active.name)}</h2><div class="mockmeta">${esc((MOCK_META[active.id]||[])[0]||'')} · ${esc((MOCK_META[active.id]||[])[1]||'')} · Exam: ${esc((MOCK_META[active.id]||[])[2]||active.exam||'see your school timetable')}</div></div><div class="pill" id="mockSubjectProgress">${mockItems(active).filter(x=>progress[x.key]).length}/${mockItems(active).length} · ${mockPct(active,progress)}%</div></div></div>
+ ${active.groups.map((g,gi)=>{const items=mockItems(active).filter(x=>x.group===g),gd=items.filter(x=>progress[x.key]).length;return `<details class="unit mockgroup"><summary>${esc(g.paper==='Overview'?'Whole specification':g.paper)} · ${esc(g.name)} <span class="mockmeta">${gd}/${items.length}</span></summary><div>${items.map(({key,it})=>`<label class="mockitem${progress[key]?' done':''}"><input type="checkbox" data-mock-check="${esc(key)}"${progress[key]?' checked':''}><span><b>${esc(it.category)}</b><span class="mockdetail"> · ${esc(it.detail)}</span></span></label>`).join('')}</div></details>`}).join('')}
+ <p class="mockmeta" style="margin-top:16px">The checklist is saved automatically in this browser. Connect <b>Sync</b> with your private GitHub Gist to keep it in step across devices, and download a backup for a separate copy. Your school may narrow the mock content, so follow any later teacher guidance.</p></div>`;
+ $('#mockBackup').onclick=downloadAppBackup;$('#mockRestore').onclick=()=>$('#mockBackupFile').click();$('#mockBackupFile').onchange=e=>{const f=e.target.files[0];if(f)restoreAppBackup(f);e.target.value=''};
+ $$('[data-mock-subject]').forEach(b=>b.onclick=()=>{selectedMockSubject=b.dataset.mockSubject;mockPrep()});
+ $$('[data-mock-check]').forEach(i=>i.onchange=()=>{const state=store.get('kz_mock_progress',{});state[i.dataset.mockCheck]=i.checked;store.set('kz_mock_progress',state);i.closest('.mockitem').classList.toggle('done',i.checked);const subject=MOCK_DATA.find(s=>s.id===selectedMockSubject),fresh=store.get('kz_mock_progress',{}),total=mockItems(subject),complete=total.filter(x=>fresh[x.key]).length,p=mockPct(subject,fresh);$('#mockSubjectProgress').textContent=`${complete}/${total.length} · ${p}%`;const box=i.closest('details'),rows=[...box.querySelectorAll('[data-mock-check]')],checked=rows.filter(x=>x.checked).length;box.querySelector('summary .mockmeta').textContent=`${checked}/${rows.length}`;const allFresh=MOCK_DATA.flatMap(mockItems),allDone=allFresh.filter(x=>fresh[x.key]).length;$('#v-mocks .row .pill').textContent=`${allDone} / ${allFresh.length} checklist items · ${Math.round(allDone/allFresh.length*100)}% complete`;const card=$(`[data-mock-subject="${subject.id}"]`);if(card){card.querySelectorAll('.mockmeta')[1].textContent=`${complete}/${total.length} topics · ${p}%`;card.querySelector('.bar i').style.width=p+'%'}})
+}
 
 // ---------- exams ----------
 let exC=store.get('kz_exc','maths');
@@ -1831,7 +1853,7 @@ function route(){const h=location.hash.slice(1)||'home';if($('#v-editor').classL
   if(h!=='workspace'){document.body.classList.remove('mm-full','mm-controls-on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
   $$('main .view').forEach(v=>v.classList.remove('on'));
   if(COURSES.some(c=>c.id===h)){course(h);$('#v-course').classList.add('on')}
-  else if(['plan','exams','library','workspace'].includes(h)){({plan,exams,library,workspace:studyWorkspace})[h]();$('#v-'+h).classList.add('on')}
+  else if(['plan','mocks','exams','library','workspace'].includes(h)){({plan,mocks:mockPrep,exams,library,workspace:studyWorkspace})[h]();$('#v-'+h).classList.add('on')}
   else{home();$('#v-home').classList.add('on')}
   lastView=h;window.scrollTo({top:0})}
 addEventListener('hashchange',route);
@@ -1912,7 +1934,7 @@ function journeysEndTrainer(){
 
 // ---------- cross-device sync ----------
 // Claude copy: per-person rows in the artifact's private db. Hosted copy (e.g. GitHub Pages): a private GitHub Gist.
-window.SYNC=(()=>{const KEYS=['kz_done','kz_topic_memory','kz_topic_plan','kz_open','kz_pp','kz_pps','kz_qs','kz_exc','kz_marked','kz_plumi_done','kz_workspace','kz_je_quote_scores'];
+window.SYNC=(()=>{const KEYS=['kz_done','kz_topic_memory','kz_topic_plan','kz_open','kz_pp','kz_pps','kz_qs','kz_exc','kz_marked','kz_plumi_done','kz_workspace','kz_je_quote_scores','kz_mock_progress'];
  const TS=()=>{try{return JSON.parse(localStorage.getItem('kz_ts')||'{}')}catch(e){return{}}};const setTS=o=>{try{localStorage.setItem('kz_ts',JSON.stringify(o))}catch(e){}};
  const raw=k=>localStorage.getItem(k);
  let mode=null,state='off',last=0,timer=null,db=null,uid=null,applying=false,lastError='',hooks=false;
